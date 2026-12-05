@@ -1,0 +1,40 @@
+test_all_module1_examples_execute_from_round_tripped_binary (test_module2.AssemblyAndBinaryTests.test_all_module1_examples_execute_from_round_tripped_binary) ... ok
+test_binary_loader_accepts_maximum_size (test_module2.AssemblyAndBinaryTests.test_binary_loader_accepts_maximum_size) ... ok
+test_binary_loader_rejects_empty_and_oversized_images (test_module2.AssemblyAndBinaryTests.test_binary_loader_rejects_empty_and_oversized_images) ... ok
+test_label_at_end_is_an_invalid_branch_target (test_module2.AssemblyAndBinaryTests.test_label_at_end_is_an_invalid_branch_target) ... ok
+test_labels_are_case_sensitive (test_module2.AssemblyAndBinaryTests.test_labels_are_case_sensitive) ... ok
+test_signed_hex_and_whitespace_in_memory_operand (test_module2.AssemblyAndBinaryTests.test_signed_hex_and_whitespace_in_memory_operand) ... ok
+test_cli_rejects_malformed_decimal_input (test_module2.CommandLineTests.test_cli_rejects_malformed_decimal_input) ... ok
+test_cli_rejects_oversized_binary (test_module2.CommandLineTests.test_cli_rejects_oversized_binary) ... ok
+test_source_and_binary_trace_match_and_keep_stdout_clean (test_module2.CommandLineTests.test_source_and_binary_trace_match_and_keep_stdout_clean) ... ok
+test_backward_branch_loop (test_module2.ExecutionTests.test_backward_branch_loop) ... ok
+test_conditional_target_is_checked_only_when_taken (test_module2.ExecutionTests.test_conditional_target_is_checked_only_when_taken) ... ok
+test_load_uses_address_before_updating_the_same_register (test_module2.ExecutionTests.test_load_uses_address_before_updating_the_same_register) ... ok
+test_mac_uses_original_values_when_all_operands_alias (test_module2.ExecutionTests.test_mac_uses_original_values_when_all_operands_alias) ... ok
+test_registers_reset_each_run (test_module2.ExecutionTests.test_registers_reset_each_run) ... ok
+test_step_limit_counts_halt (test_module2.ExecutionTests.test_step_limit_counts_halt) ... ok
+test_trace_contains_only_completed_instructions_on_fault (test_module2.ExecutionTests.test_trace_contains_only_completed_instructions_on_fault) ... ok
+test_trace_exposes_store_and_relu_without_changing_output (test_module2.ExecutionTests.test_trace_exposes_store_and_relu_without_changing_output) ... ok
+test_vm_rejects_noninteger_input_words (test_module2.ExecutionTests.test_vm_rejects_noninteger_input_words) ... ok
+test_binary_round_trip (test_tensor16.CommandLineTests.test_binary_round_trip) ... ok
+test_cli_routes_errors_to_stderr (test_tensor16.CommandLineTests.test_cli_routes_errors_to_stderr) ... ok
+test_incomplete_binary_word (test_tensor16.CommandLineTests.test_incomplete_binary_word) ... ok
+test_all_sixteen_opcodes (test_tensor16.EncodingTests.test_all_sixteen_opcodes) ... ok
+test_labels_case_comments_and_binary_byte_order (test_tensor16.EncodingTests.test_labels_case_comments_and_binary_byte_order) ... ok
+test_last_valid_instruction_address (test_tensor16.EncodingTests.test_last_valid_instruction_address) ... ok
+test_signed_immediate_boundaries (test_tensor16.EncodingTests.test_signed_immediate_boundaries) ... ok
+test_assembler_errors (test_tensor16.ErrorTests.test_assembler_errors) ... ok
+test_simulator_errors (test_tensor16.ErrorTests.test_simulator_errors) ... ok
+test_classifier_takes_both_branches (test_tensor16.ExampleTests.test_classifier_takes_both_branches) ... ok
+test_classifier_tie_picks_class_zero (test_tensor16.ExampleTests.test_classifier_tie_picks_class_zero) ... ok
+test_hidden_layer (test_tensor16.ExampleTests.test_hidden_layer) ... ok
+test_neuron (test_tensor16.ExampleTests.test_neuron) ... ok
+test_arithmetic_wrap_and_bit_operations (test_tensor16.ExecutionTests.test_arithmetic_wrap_and_bit_operations) ... ok
+test_memory_boundaries_and_initial_state (test_tensor16.ExecutionTests.test_memory_boundaries_and_initial_state) ... ok
+test_relu_zero_and_maximum_value (test_tensor16.ExecutionTests.test_relu_zero_and_maximum_value) ... ok
+test_shift_sign_extension_and_identity (test_tensor16.ExecutionTests.test_shift_sign_extension_and_identity) ... ok
+
+----------------------------------------------------------------------
+Ran 35 tests in 0.300s
+
+OK

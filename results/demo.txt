@@ -1,0 +1,20 @@
+Tensor16 Module 2 demonstration
+
+Module 1 examples
+01_neuron.asm input [2, 1] -> [3] (expected [3])
+02_hidden_layer.asm input [2, 1] -> [3, 0] (expected [3, 0])
+03_classifier.asm input [2, 1] -> [1] (expected [1])
+
+Neuron trace (multiply and accumulate)
+pc=003 word=0xC050 MAC next=004 R0:1->7
+pc=006 word=0xC050 MAC next=007 R0:7->3
+
+Classifier from an assembled binary image
+Binary image: 42 instructions, 84 bytes
+Binary classifier input [2, 1] -> [1] (expected [1])
+Binary classifier input [0, 2] -> [0] (expected [0])
+
+Invalid source
+Rejected register -> "assemble line 1: invalid register 'R8'" (expected "assemble line 1: invalid register 'R8'")
+
+All demonstration checks passed.
