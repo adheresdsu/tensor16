@@ -1,41 +1,69 @@
 # Tensor16
 
-Final Project Module 1 · Custom ASM Language Design
+Final Project Module 2 · Working Implementation
 
-Open **Tensor16_Module_1_Specification.pdf** for the language definition, all 16 instruction encodings, the example listings, and the required diagnostics.
+Tensor16 is a custom assembler and simulator for a 16-instruction language. The examples compute a neuron, a hidden layer, and a two-class prediction. The [Module 1 specification](Tensor16_Module_1_Specification.pdf) defines the instruction encodings and machine behavior. The [progress report](Tensor16_Module_2_Progress_Report.pdf) summarizes completed, blocked, and remaining work.
 
-## Run the examples
+## Build and run
 
-Unzip the project and open a terminal in the extracted folder. Use Python 3.8 or later. The reference assembler, simulator, and tests use the Python standard library.
+Open a terminal in this project folder. Use Python 3.8 or later. The implementation and tests use the standard library. Python runs the source directly. The compile check below is optional.
 
 ```sh
+python3 -m py_compile tensor16.py demo.py
 python3 tensor16.py run examples/01_neuron.asm --input 2 1
 python3 tensor16.py run examples/02_hidden_layer.asm --input 2 1
 python3 tensor16.py run examples/03_classifier.asm --input 2 1
 ```
 
-The first program prints `3`. The second prints `3` and `0` on separate lines. The third prints `1`. Run the classifier with `--input 0 2` to exercise the class-0 path. A tie goes to class 0, as in the signed-input fixture `--input -5 -4`.
+| Module 1 program | Input | Expected stdout, one value per line |
+| --- | --- | --- |
+| `examples/01_neuron.asm` | `2 1` | `3` |
+| `examples/02_hidden_layer.asm` | `2 1` | `3`, `0` |
+| `examples/03_classifier.asm` | `2 1` | `1` |
 
-## Assemble to machine code
+## Assemble and execute binary code
 
 ```sh
-python3 tensor16.py assemble examples/01_neuron.asm
-python3 tensor16.py assemble examples/01_neuron.asm -o neuron.bin
-python3 tensor16.py run-bin neuron.bin --input 2 1
+python3 tensor16.py assemble examples/03_classifier.asm
+python3 tensor16.py assemble examples/03_classifier.asm -o classifier.bin
+python3 tensor16.py run-bin classifier.bin --input 0 2
 ```
 
-The first command prints one hexadecimal word per line. The second writes a raw binary with two bytes per instruction, most significant byte first. The third runs that binary and prints `3`. The command-line runner prints output after a successful halt and reports execution errors to standard error.
+The first command prints the hexadecimal instruction words. The second writes two big-endian bytes per word. The third reads the binary and prints class `0`.
 
-## Run the automated tests
+With `run` or `run-bin`, `--trace` sends completed instructions to stderr and keeps ordinary program results on stdout. A trace line shows the program counter, binary word, next address, and register changes or I/O effects. `HALT` ends the trace. `--step-limit N` overrides the default maximum of 100,000 completed instructions.
+
+## Short proof of concept
+
+```sh
+python3 demo.py
+python3 tensor16.py run examples/01_neuron.asm --input 2 1 --trace
+```
+
+The demo checks all three Module 1 outputs, shows the multiply-and-accumulate steps `1 -> 7 -> 3`, and executes the classifier from its binary image with input `0 2` to show the other class. It also shows a rejected register operand. The [recorded demo](results/demo.txt) includes actual and expected outputs.
+
+## Automated tests
 
 ```sh
 python3 -m unittest -v
 ```
 
-The tests check the machine word for each opcode, the three example outputs, alternate predictions, the tie rule, signed and memory boundaries, overflow, shift behavior, and exact assembler and simulator diagnostics.
+The suite contains 17 Module 1 tests and 18 new Module 2 tests. The new cases cover a backward loop, operand aliasing, binary compatibility with all three Module 1 examples, the halt step limit, trace behavior, and invalid source, binary, and input values. See the [recorded results](results/tests.txt).
 
-## Scope and acknowledgment
+Regenerate the records from the project folder with these commands.
 
-The examples use small integer inputs and weights chosen to make their results easy to trace. The two-class example is the Module 1 demonstration of the instruction set. An 8×8 digit recognizer would build on the same operations in a later module.
+```sh
+python3 demo.py > results/demo.txt
+python3 -m unittest -v > results/tests.txt 2>&1
+```
 
-The project follows the Module 14 assignment prompt supplied in the conversation. OpenAI ChatGPT assisted with developing the Tensor16 design, drafting the specification, writing the examples and tests, and implementing the reference runner. The example weights and test cases were created for this project.
+## Implementation decisions and deviations
+
+- The two-pass assembler resolves labels before encoding. Source and binary runs share one VM.
+- The implementation uses the Module 1 instruction table as written. A fresh run creates its own registers, memory and output. Register arithmetic keeps the low 32 bits and interprets them as signed.
+- Tracing is an optional CLI feature. The binary loader checks capacity before decoding and gives capacity errors priority when an image is both oversized and incomplete. The existing diagnostics remain the same for the Module 1 cases.
+- The custom simulator is the implementation target. Course approval for the custom target still needs to be confirmed.
+
+## Sources and collaboration
+
+The project follows the supplied Module 1 and Module 2 assignment prompts. OpenAI ChatGPT assisted with the Tensor16 design, source, tests, documentation, and verification. The example weights and test fixtures were created for this project.
