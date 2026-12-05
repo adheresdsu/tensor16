@@ -1,4 +1,4 @@
-"""Tensor16 Module 1 reference assembler and word-level simulator."""
+"""Assemble and run Tensor16 programs."""
 
 import argparse
 import operator
@@ -9,6 +9,7 @@ from pathlib import Path
 
 PROGRAM_WORDS = 512
 DATA_WORDS = 2048
+DEFAULT_STEP_LIMIT = 100_000
 MIN_WORD = -(1 << 31)
 MAX_WORD = (1 << 31) - 1
 REGISTER = re.compile(r"[Rr]([0-7])")
@@ -145,7 +146,14 @@ def words_to_bytes(words):
     return b"".join(word.to_bytes(2, "big") for word in words)
 
 
+def validate_image_size(word_count):
+    if not 1 <= word_count <= PROGRAM_WORDS:
+        raise VMError("load: image must contain 1..512 instructions")
+
+
 def bytes_to_words(data):
+    # Count a partial word here so oversized input fails the capacity check.
+    validate_image_size((len(data) + 1) // 2)
     if len(data) % 2:
         raise VMError("load: binary length must be even")
     return [int.from_bytes(data[i:i + 2], "big") for i in range(0, len(data), 2)]
@@ -166,10 +174,21 @@ def decode(word, pc):
     return name, operands
 
 
-def run_words(words, input_values=(), *, step_limit=100000):
-    """Run a program image with a fresh machine and return its output list."""
-    if not 1 <= len(words) <= PROGRAM_WORDS:
-        raise VMError("load: image must contain 1..512 instructions")
+def write_trace(stream, pc, word, name, prior, registers, next_pc, effect):
+    state = ["halt" if next_pc is None else f"next={next_pc:03d}"]
+    state.extend(
+        f"R{index}:{old}->{new}"
+        for index, (old, new) in enumerate(zip(prior, registers))
+        if old != new
+    )
+    if effect is not None:
+        state.append(effect)
+    print(f"pc={pc:03d} word=0x{word:04X} {name} {' '.join(state)}", file=stream)
+
+
+def run_words(words, input_values=(), *, step_limit=DEFAULT_STEP_LIMIT, trace=None):
+    """Run on a fresh machine and optionally write completed steps to trace."""
+    validate_image_size(len(words))
     if type(step_limit) is not int or step_limit <= 0:
         raise VMError("run: step limit must be a positive integer")
     registers = [0] * 8
@@ -181,9 +200,14 @@ def run_words(words, input_values=(), *, step_limit=100000):
     for _ in range(step_limit):
         if not 0 <= pc < len(words):
             raise VMError(f"run pc {pc}: program counter outside program")
-        name, operands = decode(words[pc], pc)
+        word = words[pc]
+        name, operands = decode(word, pc)
         next_pc = pc + 1
+        prior = tuple(registers) if trace is not None else None
+        effect = None
         if name == "HALT":
+            if trace is not None:
+                write_trace(trace, pc, word, name, prior, registers, None, None)
             return output
         if name == "LDI":
             dest, value = operands
@@ -197,6 +221,8 @@ def run_words(words, input_values=(), *, step_limit=100000):
                 registers[first] = memory[address]
             else:
                 memory[address] = registers[second]
+                if trace is not None:
+                    effect = f"mem[{address}]={memory[address]}"
         elif name in ALU:
             dest, source = operands
             registers[dest] = signed(ALU[name](registers[dest], registers[source]), 32)
@@ -220,8 +246,12 @@ def run_words(words, input_values=(), *, step_limit=100000):
             if not MIN_WORD <= value <= MAX_WORD:
                 raise VMError(f"run pc {pc}: input value {value} outside {MIN_WORD}..{MAX_WORD}")
             registers[operands[0]] = value
+            if trace is not None:
+                effect = f"in={value}"
         elif name == "OUT":
             output.append(registers[operands[0]])
+            if trace is not None:
+                effect = f"out={output[-1]}"
         elif name == "MAC":
             dest, left, right = operands
             registers[dest] = signed(registers[dest] + registers[left] * registers[right], 32)
@@ -231,6 +261,8 @@ def run_words(words, input_values=(), *, step_limit=100000):
         elif name == "ASR":
             dest, count = operands
             registers[dest] >>= count
+        if trace is not None:
+            write_trace(trace, pc, word, name, prior, registers, next_pc, effect)
         pc = next_pc
     raise VMError(f"run pc {pc}: step limit {step_limit} exceeded")
 
@@ -245,12 +277,14 @@ def main():
         command = commands.add_parser(name, help=help_text)
         command.add_argument("path", type=Path)
         command.add_argument("--input", nargs="*", type=int, default=[], help="decimal input words")
-        command.add_argument("--step-limit", type=int, default=100000)
+        command.add_argument("--step-limit", type=int, default=DEFAULT_STEP_LIMIT)
+        command.add_argument("--trace", action="store_true", help="show completed instructions on stderr")
     args = parser.parse_args()
 
     try:
         if args.command == "run-bin":
-            words = bytes_to_words(args.path.read_bytes())
+            with args.path.open("rb") as image:
+                words = bytes_to_words(image.read(2 * PROGRAM_WORDS + 1))
         else:
             words = assemble(args.path.read_text(encoding="utf-8"))
         if args.command == "assemble":
@@ -260,7 +294,8 @@ def main():
             else:
                 args.output.write_bytes(words_to_bytes(words))
         else:
-            for value in run_words(words, args.input, step_limit=args.step_limit):
+            trace = sys.stderr if args.trace else None
+            for value in run_words(words, args.input, step_limit=args.step_limit, trace=trace):
                 print(value)
     except (AssemblyError, VMError, OSError, UnicodeError) as exc:
         print(exc, file=sys.stderr)
