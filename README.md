@@ -40,7 +40,7 @@ python3 demo.py
 python3 tensor16.py run examples/01_neuron.asm --input 2 1 --trace
 ```
 
-The demo checks all three Module 1 outputs, shows the multiply-and-accumulate steps `1 -> 7 -> 3`, and executes the classifier from its binary image with input `0 2` to show the other class. It also shows a rejected register operand. The [recorded demo](results/demo.txt) includes actual and expected outputs.
+The demo checks all three Module 1 outputs, shows the multiply-and-accumulate steps `1 -> 7 -> 3`, and executes the classifier from its binary image with input `0 2` to show the other class. It also shows a rejected register operand. Page 2 of the progress report and the [verification transcript](results/proof.txt) record the commands, actual outputs and exit statuses.
 
 ## Automated tests
 
