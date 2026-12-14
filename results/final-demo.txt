@@ -1,0 +1,26 @@
+Tensor16 final demonstration
+
+Hidden layer
+$ python3 tensor16.py assemble examples/02_hidden_layer.asm -o hidden.bin
+Assembled 50 bytes (25 instructions).
+$ python3 tensor16.py run-bin hidden.bin --input 2 1
+Expected output: 3, 0
+Actual output:
+3
+0
+Exit status 0.
+
+Classifier
+$ python3 tensor16.py assemble examples/03_classifier.asm -o classifier.bin
+Assembled 84 bytes (42 instructions).
+$ python3 tensor16.py run-bin classifier.bin --input 2 1
+Expected output: 1
+Actual output:
+1
+Exit status 0.
+
+$ python3 tensor16.py run-bin classifier.bin --input 0 2
+Expected output: 0
+Actual output:
+0
+Exit status 0.

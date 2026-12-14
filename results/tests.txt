@@ -35,6 +35,6 @@ test_relu_zero_and_maximum_value (test_tensor16.ExecutionTests.test_relu_zero_an
 test_shift_sign_extension_and_identity (test_tensor16.ExecutionTests.test_shift_sign_extension_and_identity) ... ok
 
 ----------------------------------------------------------------------
-Ran 35 tests in 0.300s
+Ran 35 tests in 0.295s
 
 OK
